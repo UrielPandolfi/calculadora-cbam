@@ -7,6 +7,8 @@ import slide2 from './assets/slide2.png';
 import slide3 from './assets/slide3.png';
 import slide4 from './assets/slide4.png';
 import slide5 from './assets/slide5.png';
+import {FranchiseLocationFields} from '@/components/franchise-location-fields';
+import {isFranchiseCity,matchFranchiseState} from '@/lib/franchise-cities';
 import {EmprendedoresLeadForm} from './lead-form';
 import './emprendedores.css';
 
@@ -27,6 +29,7 @@ export default function EmprendedoresLanding(){
   const [office,setOffice]=useState('');
   const [franchise,setFranchise]=useState('');
   const [showNext,setShowNext]=useState(false);
+  const [franchiseState,setFranchiseState]=useState('');
   const [city,setCity]=useState('');
   const [showCity,setShowCity]=useState(false);
   const [showShield,setShowShield]=useState(false);
@@ -153,10 +156,17 @@ export default function EmprendedoresLanding(){
           <div className="hero">
             <h2 className="hero-title capital-title" id="titulo-ciudad-franquicia"><em>Capacitamos</em> a tu<br/>equipo para que<br/>aseguren más<br/>y mejores exclusivas</h2>
             <div className="ask">
-              <label id="pregunta-ciudad" htmlFor="ciudad">Ciudad para abrir tu franquicia</label>
-              <input id="ciudad" className="scene-select scene-text" value={city} onChange={event=>setCity(event.target.value)} maxLength={255} autoComplete="address-level2" placeholder="Escribe tu ciudad" aria-labelledby="pregunta-ciudad"/>
+              <FranchiseLocationFields
+                state={franchiseState}
+                city={city}
+                onState={setFranchiseState}
+                onCity={setCity}
+                stateId="estado-franquicia"
+                cityId="ciudad"
+                className="franchise-location"
+              />
               <p className="zone-note on-dark">Analizamos la viabilidad de tu zona para asegurar que entres al mercado con una ventaja competitiva clara.</p>
-              <button type="button" className="discover" disabled={!city.trim()} onClick={()=>setShowShield(true)}>Descubrir mi oportunidad</button>
+              <button type="button" className="discover" disabled={!matchFranchiseState(franchiseState)||!isFranchiseCity(matchFranchiseState(franchiseState),city)} onClick={()=>setShowShield(true)}>Descubrir mi oportunidad</button>
             </div>
           </div>
         </div>

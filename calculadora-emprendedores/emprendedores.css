@@ -30,6 +30,16 @@
 .emprendedores .capital-title{max-width:16em}
 .emprendedores .capital-title em{color:#1f69ff}
 .emprendedores #escena-2 .ask{max-width:520px}
+.emprendedores .franchise-location{display:grid;gap:16px;margin-bottom:18px}
+.emprendedores .scene-location{display:block;color:#fff;font-size:16px;line-height:1.4}
+.emprendedores .scene-location .location-field{margin-top:12px}
+.emprendedores .scene-location input{width:100%;height:54px;padding:0 16px;border:1px solid #ffffff55;background:#0a1730cc;color:#fff;font:16px Roboto,Arial,Helvetica,sans-serif}
+.emprendedores .scene-location input:disabled{opacity:.45;cursor:not-allowed}
+.emprendedores .scene-location input::placeholder{color:#ffffffb3}
+.emprendedores .scene-location .location-menu{background:#fff;border:1px solid #becad7;box-shadow:0 8px 24px #0a173026}
+.emprendedores .scene-location .location-menu button{background:#fff;color:#1b3c55}
+.emprendedores .scene-location .location-menu button.is-active,.emprendedores .scene-location .location-menu button:hover{background:#f0f5fb;color:#012169}
+.emprendedores .scene-location .location-empty{color:#58718d}
 .emprendedores #escena-2 .scene-select{max-width:440px!important}
 .emprendedores .ask .zone-note.on-dark{max-width:348px;color:#fff}
 .emprendedores .shield-title{max-width:18em}
