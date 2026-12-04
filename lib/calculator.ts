@@ -1,6 +1,12 @@
 import data from './parameters.json';
 export const parameters = data;
 export const options = [data.productivity, data.rent, data.expenses, data.property];
+export const zohoAnswers = [
+ ['Menos de $500,000','de $500,000 a $750,000','de $750,001 a $1,000,000','de $1,000,001 a $1,500,000','de $1,500,001 a $3,000,000','de $3,000,000 a $5 MDP','mas de $5 MDP'],
+ ['no pago renta','menos de $20,000','de $20,000 a $30,000','mas de $30,000'],
+ ['menos de $30,000','de $30,000 a $50,000','de $50,001 a $60,000','mas de $60,000'],
+ ['menos de $3 MDP','de $3 a $5 MDP','de $5 a $7 MDP','de $7 a $10 MDP','mas de $10 MDP'],
+];
 export const questions = ['Productividad anual en comisiones','Renta mensual actual','Gastos operativos mensuales','Valor promedio de las propiedades'];
 export function calculate(a: number[]) {
  if(a.length!==4 || a.some((v,i)=>!Number.isInteger(v)||v<0||v>=options[i].length)) throw new Error('Completa las cuatro respuestas.');

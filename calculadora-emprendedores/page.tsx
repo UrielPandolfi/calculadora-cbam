@@ -1,227 +1,59 @@
 'use client';
-
-import {useEffect,useRef,useState} from 'react';
-import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from '@/components/ui/select';
-import slide1 from './assets/slide1.png';
-import slide2 from './assets/slide2.png';
-import slide3 from './assets/slide3.png';
-import slide4 from './assets/slide4.png';
-import slide5 from './assets/slide5.png';
-import {FranchiseLocationFields} from '@/components/franchise-location-fields';
-import {isFranchiseCity,matchFranchiseState} from '@/lib/franchise-cities';
-import {EmprendedoresLeadForm} from './lead-form';
+import {useEffect,useRef,useState, type ReactNode} from 'react';
+import Script from 'next/script';
+import {useCampaignFields} from '@/lib/campaign-fields';
+import {zohoCheck} from '@/lib/zoho-check';
 import './emprendedores.css';
+import {territories,validTerritory} from '@/lib/territories';
+import {AnimatedNumber,GrowthChart} from '@/components/growth-display';
+import {calculate,options,questions} from '@/lib/calculator';
+import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
 
-const CALCULATOR_URL = 'https://coldwellbanker.com.mx/franquicias/calculadora';
-const officeOptions = [
-  {value:'Si',label:'Sí'},
-  {value:'No',label:'No'},
-] as const;
-const franchiseOptions = ['Menos de 500 mil pesos','500 mil pesos','Más de 500 mil pesos'];
-const capitalOptions = ['Menos de 1 MDP','De 1 a 1.5 MDP','De 1.5 a 2 MDP','Mas de 2 MDP'];
-const timingOptions = ['Invertir ahora','De 1 a 2 meses','Más de 3 meses'];
+const acquisition=['Menos de 500 mil pesos','500 mil pesos','Más de 500 mil pesos'];
+const capital=['Menos de 1 MDP','De 1 a 1.5 MDP','De 1.5 a 2 MDP','Mas de 2 MDP'];
+const timing=['Invertir ahora','De 1 a 2 meses','Más de 3 meses'];
+const entrepreneurLabels=['Tu proyecto','Tu ciudad','Tu inversión','Tu operación','Tu momento','Tu próximo paso'];
+const conversionLabels=['Tu proyecto','Tus comisiones','Tu oficina','Tu operación','Tus propiedades','Tu potencial'];
+const benefitBullets=['Inventario de +30,000 propiedades','Ecosistema PropTech (CRM respaldado por IA)','Universidad Coldwell Banker para tu equipo','Coaching Directivo permanente para ti','Conexión con compradores internacionales','Condonación de regalías según tu ejercicio financiero'];
+const conversionScenes=[
+ {title:<>Ya construiste una agencia.<br/><em>Ahora escálala.</em></>,copy:'Descubre el potencial de tu negocio al operar con la infraestructura de una franquicia Coldwell Banker. Empecemos por lo que genera tu agencia hoy.',hint:'Selecciona las comisiones brutas generadas por toda tu agencia durante los últimos 12 meses, antes de gastos.',image:'general-international.webp',alt:'Asesora inmobiliaria conversando con compradores internacionales',note:'Tu fortaleza local. El alcance de una marca global.'},
+ {title:<>Sigue dirigiendo tu empresa.<br/><em>Con una estructura global.</em></>,copy:'El negocio sigue siendo tuyo. Suma un coach directivo y especialistas para trabajar contigo en las decisiones que hacen crecer tu oficina.',hint:'Indica la renta mensual actual de tu agencia. Este dato se utiliza en el modelo de inversión de conversión.',image:'general-luxury.webp',alt:'Residencia premium mexicana de doble altura',note:'Coaching Directivo permanente y acompañamiento continuo.'},
+ {title:<>Tu equipo puede ir más lejos.<br/><em>La formación va con él.</em></>,copy:'Delega la capacitación continua a la Universidad Coldwell Banker. Desarrolla asesores capaces de negociar más y mejores exclusivas.',hint:'Selecciona los gastos operativos mensuales de tu agencia. El modelo utiliza este dato para calcular una reserva operativa de seis meses.',image:'general-exclusives.webp',alt:'Mentor y asesora trabajando sobre los planos de una propiedad',note:'CRM, App móvil e IA para mejorar el seguimiento de tus clientes.'},
+ {title:<>Abre tu cartera.<br/><em>Amplía tu mercado.</em></>,copy:'Comercializa propiedades residenciales, comerciales, industriales y corporativas con el respaldo de Coldwell Banker y acceso a su inventario.',hint:'Selecciona el valor promedio de las propiedades que comercializas. El modelo utiliza ese rango para estimar la comisión por operación.',image:'general-coaching.webp',alt:'Empresario inmobiliario en la terraza de su oficina',note:'Tu experiencia, conectada con nuevas oportunidades.'}
+];
+const zoho='https://forms.zohopublic.com/coldwellbankeraffiliatesdeme1/form/LandingCBAMBafflerEmprendedores/formperma/P0V6enu3Wlalypvyav5vvDoOfLZKNGMAItjS8PumAN4/htmlRecords/submit';
+function configureZoho(){const w=window as Window & {zf_SetDateAndMonthRegexBasedOnDateFormate?:(format:string)=>string[];zf_DateRegex?:RegExp;zf_MonthYearRegex?:RegExp;zf_MandArray?:string[];zf_FieldArray?:string[];isSalesIQIntegrationEnabled?:boolean;salesIQFieldsArray?:unknown[]};if(typeof w.zf_SetDateAndMonthRegexBasedOnDateFormate!=='function')return;const formats=w.zf_SetDateAndMonthRegexBasedOnDateFormate('dd-MMM-yyyy');w.zf_DateRegex=new RegExp(formats[0]);w.zf_MonthYearRegex=new RegExp(formats[1]);w.zf_MandArray=['SingleLine','Email','SingleLine10','SingleLine12','SingleLine13','Radio2','Radio4','Radio','Radio1'];w.zf_FieldArray=['SingleLine','Email','SingleLine10','SingleLine12','SingleLine13','Radio6','Radio2','Radio4','Radio','Radio1'];w.isSalesIQIntegrationEnabled=false;w.salesIQFieldsArray=[];}
 
-function imageSrc(file:string|{src:string}){
-  return typeof file==='string'?file:file.src;
-}
-
-export default function EmprendedoresLanding(){
-  const [office,setOffice]=useState('');
-  const [franchise,setFranchise]=useState('');
-  const [showNext,setShowNext]=useState(false);
-  const [franchiseState,setFranchiseState]=useState('');
-  const [city,setCity]=useState('');
-  const [showCity,setShowCity]=useState(false);
-  const [showShield,setShowShield]=useState(false);
-  const [capital,setCapital]=useState('');
-  const [timing,setTiming]=useState('');
-  const [showTools,setShowTools]=useState(false);
-  const [showReady,setShowReady]=useState(false);
-  const [lightHeader,setLightHeader]=useState(false);
-  const [paperHeader,setPaperHeader]=useState(false);
-  const scrollTarget=useRef<'cierre'|'contacto'>('cierre');
-
-  useEffect(()=>{
-    if(!showNext)return;
-    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('escena-1')?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'start'});
-  },[showNext]);
-
-  useEffect(()=>{
-    if(!showCity)return;
-    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('escena-2')?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'start'});
-  },[showCity]);
-
-  useEffect(()=>{
-    if(!showShield)return;
-    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('escena-3')?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'start'});
-  },[showShield]);
-
-  useEffect(()=>{
-    if(!showTools)return;
-    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('escena-4')?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'start'});
-  },[showTools]);
-
-  useEffect(()=>{
-    if(!showReady)return;
-    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById(scrollTarget.current)?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'start'});
-  },[showReady]);
-
-  useEffect(()=>{
-    const scene=document.getElementById('escena-1');
-    if(!scene)return;
-    const observer=new IntersectionObserver(entries=>{
-      setLightHeader(entries.some(entry=>entry.isIntersecting));
-    },{threshold:0,rootMargin:'-45% 0px -45% 0px'});
-    observer.observe(scene);
-    return()=>observer.disconnect();
-  },[showNext]);
-
-  useEffect(()=>{
-    const scene=document.getElementById('papel');
-    if(!scene)return;
-    const observer=new IntersectionObserver(entries=>{
-      setPaperHeader(entries.some(entry=>entry.isIntersecting));
-    },{threshold:0,rootMargin:'-45% 0px -45% 0px'});
-    observer.observe(scene);
-    return()=>observer.disconnect();
-  },[showReady]);
-
-  function goToForm(){
-    scrollTarget.current='contacto';
-    setShowReady(true);
-    if(!showReady)return;
-    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('contacto')?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'start'});
-  }
-
-  function discover(){
-    if(office==='Si'){
-      window.location.href=CALCULATOR_URL;
-      return;
-    }
-    if(office==='No')setShowNext(true);
-  }
-
-  return <div className="emprendedores">
-    <header className={'cinema-header'+(lightHeader?' on-light':paperHeader?' on-paper':'')}>
-      <a href="#escena-0" aria-label="Coldwell Banker inicio" className="cinema-brand"><img src={lightHeader||paperHeader?'/logo-blue.svg':'/logo-white.svg'} alt="Coldwell Banker Franquicias Inmobiliarias"/></a>
-      <button type="button" className="consultor" onClick={goToForm}>Contactar a un consultor</button>
-    </header>
-    <main>
-      <section className="scene is-active" id="escena-0" aria-labelledby="titulo-oficina">
-        <div className="scene-media"><img src={imageSrc(slide1)} alt=""/></div>
-        <div className="scene-layout">
-          <div className="hero">
-            <h1 className="hero-title" id="titulo-oficina">Tu propia <em>agencia inmobiliaria,</em> respaldada <span className="title-tide">paso a paso por Coldwell Banker</span></h1>
-            <div className="hero-copy">
-              <p>Recupera tu inversión de 12 a 18 meses</p>
-              <p>+30,000 propiedades | CRM, App e IA para acelerar tus ventas</p>
-            </div>
-            <div className="ask">
-              <label id="pregunta-oficina" htmlFor="oficina">¿Tienes una oficina inmobiliaria?</label>
-              <Select value={office} onValueChange={setOffice}>
-                <SelectTrigger id="oficina" aria-labelledby="pregunta-oficina" className="scene-select"><SelectValue placeholder="Selecciona una opción"/></SelectTrigger>
-                <SelectContent position="popper" sideOffset={10} className="scene-options">{officeOptions.map(option=><SelectItem key={option.value} value={option.value} className="scene-option">{option.label}</SelectItem>)}</SelectContent>
-              </Select>
-              <button type="button" className="discover" disabled={!office} onClick={discover}>Descubrir mi oportunidad</button>
-            </div>
-          </div>
-        </div>
-      </section>
-      {showNext&&<section className="scene light is-active" id="escena-1" aria-labelledby="titulo-ciudad">
-        <div className="scene-media"><img src={imageSrc(slide2)} alt=""/></div>
-        <div className="scene-layout">
-          <div className="hero">
-            <h2 className="hero-title" id="titulo-ciudad">Posiciónate como<br/>el <em>líder</em> en el mercado<br/>inmobiliario</h2>
-            <div className="ask">
-              <label id="pregunta-monto" htmlFor="monto">Monto disponible para adquirir la franquicia</label>
-              <Select value={franchise} onValueChange={setFranchise}>
-                <SelectTrigger id="monto" aria-labelledby="pregunta-monto" className="scene-select"><SelectValue placeholder="Selecciona una opción"/></SelectTrigger>
-                <SelectContent position="popper" sideOffset={10} className="scene-options">{franchiseOptions.map(option=><SelectItem key={option} value={option} className="scene-option">{option}</SelectItem>)}</SelectContent>
-              </Select>
-              <p className="zone-note">Este monto define la inversión para adquirir tu franquicia y el esquema con el que arranca tu agencia.</p>
-              <button type="button" className="discover" disabled={!franchise} onClick={()=>setShowCity(true)}>Descubrir mi oportunidad</button>
-            </div>
-          </div>
-        </div>
-      </section>}
-      {showCity&&<section className="scene is-active" id="escena-2" aria-labelledby="titulo-ciudad-franquicia">
-        <div className="scene-media"><img src={imageSrc(slide3)} alt=""/></div>
-        <div className="scene-layout">
-          <div className="hero">
-            <h2 className="hero-title capital-title" id="titulo-ciudad-franquicia"><em>Capacitamos</em> a tu<br/>equipo para que<br/>aseguren más<br/>y mejores exclusivas</h2>
-            <div className="ask">
-              <FranchiseLocationFields
-                state={franchiseState}
-                city={city}
-                onState={setFranchiseState}
-                onCity={setCity}
-                stateId="estado-franquicia"
-                cityId="ciudad"
-                className="franchise-location"
-              />
-              <p className="zone-note on-dark">Analizamos la viabilidad de tu zona para asegurar que entres al mercado con una ventaja competitiva clara.</p>
-              <button type="button" className="discover" disabled={!matchFranchiseState(franchiseState)||!isFranchiseCity(matchFranchiseState(franchiseState),city)} onClick={()=>setShowShield(true)}>Descubrir mi oportunidad</button>
-            </div>
-          </div>
-        </div>
-      </section>}
-      {showShield&&<section className="scene is-active" id="escena-3" aria-labelledby="titulo-blinda">
-        <div className="scene-media"><img src={imageSrc(slide4)} alt=""/></div>
-        <div className="scene-layout">
-          <div className="hero">
-            <h2 className="hero-title shield-title" id="titulo-blinda"><em>Blinda tu capital</em> de<br/>arranque con nuestro<br/>acompañamiento<br/>directivo 1 a 1.</h2>
-            <div className="ask">
-              <label id="pregunta-arranque" htmlFor="arranque">¿Cuál es tu capital de trabajo para el primer año de operación?</label>
-              <Select value={capital} onValueChange={setCapital}>
-                <SelectTrigger id="arranque" aria-labelledby="pregunta-arranque" className="scene-select"><SelectValue placeholder="Selecciona una opción"/></SelectTrigger>
-                <SelectContent position="popper" sideOffset={10} className="scene-options">{capitalOptions.map(option=><SelectItem key={option} value={option} className="scene-option">{option}</SelectItem>)}</SelectContent>
-              </Select>
-              <p className="zone-note on-dark shield-note">Acompañamos tu capital con un consultor de negocios dedicado a ti. A través de nuestro<br/>coaching estratégico, analizamos tus métricas, validamos tus decisiones comerciales y<br/>guiamos a tu franquicia inmobiliaria hacia el punto de equilibrio en tiempo récord.</p>
-              <button type="button" className="discover" disabled={!capital} onClick={()=>setShowTools(true)}>Descubrir mi oportunidad</button>
-            </div>
-          </div>
-        </div>
-      </section>}
-      {showTools&&<section className="scene is-active" id="escena-4" aria-labelledby="titulo-crm">
-        <div className="scene-media"><img src={imageSrc(slide5)} alt=""/></div>
-        <div className="scene-layout">
-          <div className="hero">
-            <h2 className="hero-title crm-title" id="titulo-crm">CRM inteligente,<br/>IA y herramientas<br/><em>de seguimiento</em></h2>
-            <div className="ask">
-              <label id="pregunta-inversion" htmlFor="inversion">¿Cuándo puedes hacer tu inversión?</label>
-              <Select value={timing} onValueChange={setTiming}>
-                <SelectTrigger id="inversion" aria-labelledby="pregunta-inversion" className="scene-select"><SelectValue placeholder="Selecciona una opción"/></SelectTrigger>
-                <SelectContent position="popper" sideOffset={10} className="scene-options">{timingOptions.map(option=><SelectItem key={option} value={option} className="scene-option">{option}</SelectItem>)}</SelectContent>
-              </Select>
-              <p className="zone-note on-dark crm-note">Según el momento en que puedes invertir, preparamos tu llamada de evaluación<br/>y el calendario de arranque de la franquicia. Así la inversión ocurre<br/>cuando estás listo para abrir tu agencia.</p>
-              <button type="button" className="discover" disabled={!timing} onClick={()=>{scrollTarget.current='cierre';setShowReady(true);}}>Descubrir mi oportunidad</button>
-            </div>
-          </div>
-        </div>
-      </section>}
-      {showReady&&<div id="papel">
-      <section className="ready" id="cierre" aria-labelledby="titulo-cierre">
-        <h2 id="titulo-cierre">Todo listo para estructurar tu <span className="accent">franquicia</span><br/><span className="accent">inmobiliaria</span> <strong>Coldwell Banker.</strong></h2>
-        <ul className="ready-cards">
-          <li className="ready-card"><strong>+30,000</strong><span>propiedades<br/>exclusivas</span></li>
-          <li className="ready-card"><span>Ecosistema</span><strong>PropTech</strong><small>(CRM impulsado<br/>por IA)</small></li>
-          <li className="ready-card"><strong>Universidad<br/>Coldwell Banker</strong><span>para tus asesores</span></li>
-          <li className="ready-card"><strong>Coaching<br/>Directivo</strong><span>para ti</span></li>
-          <li className="ready-card"><span>Acceso a<br/>compradores</span><strong>extranjeros</strong></li>
-        </ul>
-        <p className="ready-next">El siguiente paso es <strong>atender la llamada</strong> de nuestros consultores.</p>
-        <button type="button" className="discover" onClick={goToForm}>Confirmar mi llamada de evaluación</button>
-      </section>
-      <section className="contact-block" id="contacto" aria-labelledby="titulo-contacto">
-        <EmprendedoresLeadForm city={city.trim()} franchise={franchise} capital={capital} timing={timing}/>
-      </section>
-      </div>}
-    </main>
-  </div>;
+function track(event:string,detail:Record<string,unknown>={}){const w=window as unknown as {dataLayer?:unknown[]};(w.dataLayer??=[]).push({event,...detail});}
+function jump(id:string){document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
+function Drop({id,label,value,values,onChange}:{id:string,label:string,value:string,values:string[],onChange:(v:string)=>void}){return <div className="field"><label id={id+'-label'} htmlFor={id}>{label}</label><Select value={value} onValueChange={onChange}><SelectTrigger id={id} aria-labelledby={id+'-label'} className="select-control"><SelectValue placeholder="Selecciona una opción"/></SelectTrigger><SelectContent>{values.map(v=><SelectItem key={v} value={v}>{v==='Si'?'Sí':v}</SelectItem>)}</SelectContent></Select></div>}
+function Question({children,hint,onNext,ready,next='Continuar'}:{children:ReactNode,hint:string,onNext:()=>void,ready:boolean,next?:string}){return <div className="question">{children}{hint&&<p className="question-help">{hint}</p>}<button type="button" className="button solid" disabled={!ready} onClick={onNext}>{next}</button></div>}
+function TerritoryFields({state,city,onState,onCity,prefix}:{state:string,city:string,onState:(v:string)=>void,onCity:(v:string)=>void,prefix:string}){return <fieldset className="territory-fields"><legend>¿En qué estado y ciudad quieres abrir tu franquicia?</legend><label htmlFor={prefix+'-state'}>Estado donde quieres abrir tu franquicia<select id={prefix+'-state'} required value={state} onChange={e=>onState(e.target.value)}><option value="">Selecciona un estado</option>{Object.keys(territories).map(v=><option key={v}>{v}</option>)}</select></label>{state&&<label htmlFor={prefix+'-city'}>Ciudad o zona donde quieres abrir tu franquicia<select id={prefix+'-city'} required value={city} onChange={e=>onCity(e.target.value)}><option value="">Selecciona una ciudad o zona</option>{(territories[state]||[]).map(v=><option key={v}>{v}</option>)}</select></label>}<p className="territory-note">Evaluaremos contigo el potencial, las condiciones y la disponibilidad territorial de la plaza donde quieres abrir tu franquicia.</p></fieldset>}
+export default function Home(){
+ const [office,setOffice]=useState('');const [state,setState]=useState('');const [city,setCity]=useState('');const [amount,setAmount]=useState('');const [working,setWorking]=useState('');const [when,setWhen]=useState('');const [active,setActive]=useState(0);const [revealed,setRevealed]=useState(0);const [answers,setAnswers]=useState([-1,-1,-1,-1]);const [showPlan,setShowPlan]=useState(false);const [formError,setFormError]=useState('');const [submitting,setSubmitting]=useState(false);const campaign=useCampaignFields('emprendedores');const [pdfBusy,setPdfBusy]=useState(false);const [pdfError,setPdfError]=useState('');const planRef=useRef<HTMLDivElement>(null);
+ const lightScene=active===5||(office==='No'&&(active===1||active===3));
+ const changeState=(v:string)=>{setState(v);setCity('')};
+ const complete=answers.every(v=>v>=0);const result=complete?calculate(answers):null;const labels=office==='Si'?conversionLabels:entrepreneurLabels;
+ useEffect(()=>{configureZoho();document.body.classList.add('is-emprendedores');return()=>document.body.classList.remove('is-emprendedores');},[]);
+ useEffect(()=>{const p=new URLSearchParams(location.search);if(p.get('plan')==='1'){jump('scene-0');}if(p.get('session')==='1'){try{const a=JSON.parse(p.get('answers')||'null');calculate(a);setAnswers(a);setOffice('Si');setRevealed(5);setShowPlan(true);setTimeout(()=>jump('plan'),150);}catch{}}},[]);
+ useEffect(()=>{const ob=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){setActive(Number((e.target as HTMLElement).dataset.scene));e.target.classList.add('in-view');}})},{threshold:.35});document.querySelectorAll('[data-scene]').forEach(el=>ob.observe(el));return()=>ob.disconnect();},[revealed,office]);
+ useEffect(()=>{const context=(document as unknown as {modelContext?:{registerTool:(tool:unknown,opts:unknown)=>Promise<void>}}).modelContext;if(!context)return;const c=new AbortController();void Promise.resolve(context.registerTool({name:'calculate_conversion_scenario',title:'Calcular escenario de conversión',description:'Completa las cuatro respuestas de conversión y muestra el mismo resultado de la calculadora. No envía datos ni solicita contacto.',inputSchema:{type:'object',properties:{answers:{type:'array',items:{type:'integer'},minItems:4,maxItems:4}},required:['answers'],additionalProperties:false},annotations:{readOnlyHint:false},execute:async(input:unknown)=>{const a=(input as {answers:number[]}).answers;const r=calculate(a);setOffice('Si');setAnswers(a);setRevealed(5);await new Promise(resolve=>setTimeout(resolve,80));jump('scene-5');return r;}},{signal:c.signal})).catch(()=>{});return()=>c.abort();},[]);
+ const advance=(n:number)=>{setRevealed(r=>Math.max(r,n));track('franchise_step_complete',{step:n,route:office==='Si'?'conversion':'emprendedor'});setTimeout(()=>jump('scene-'+n),70)};
+ const openPlan=()=>{if(!office){jump('scene-0');return;}setRevealed(5);setShowPlan(true);track('franchise_session_intent',{route:office==='Si'?'conversion':'emprendedor'});setTimeout(()=>jump('plan'),70)};
+ async function download(){if(office!=='Si'||!complete)return;setPdfBusy(true);setPdfError('');try{const r=await fetch('/api/report?answers='+encodeURIComponent(JSON.stringify(answers)));if(!r.ok)throw Error();const b=await r.blob();const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download='Mi-escenario-Coldwell-Banker.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);track('franchise_pdf_download',{route:office==='Si'?'conversion':'emprendedor'});}catch{setPdfError('No pudimos generar el PDF. Intenta nuevamente.');}finally{setPdfBusy(false)}}
+ return <div className="landing-emprendedores"><header className={'site-header '+(lightScene?'on-light':'')}><a className="brand" href="#scene-0" aria-label="Coldwell Banker Franquicias, inicio"><img src={lightScene?'/emprendedores/logo-blue.svg':'/logo-white.svg'} width="182" height="64" alt="Coldwell Banker Franquicias Inmobiliarias"/></a><span className="header-caption">Tu propia franquicia inmobiliaria Coldwell Banker</span></header>
+ <nav className={'progress '+(lightScene?'on-light':'')} aria-label="Tu recorrido">{labels.map((v,i)=><button key={v} onClick={()=>jump('scene-'+i)} disabled={i>revealed} aria-current={active===i?'step':undefined} aria-label={v} title={v}><span/>{active===i&&<small>{v}</small>}</button>)}</nav>
+ <main>
+ <section className="scene hero in-view" data-scene="0" id="scene-0"><img className="scene-image" src="/hero-emprendedores-right.webp" alt="Emprendedores al frente de su oficina inmobiliaria Coldwell Banker" fetchPriority="high"/><div className="veil"/><div className="scene-inner"><div className="eyebrow">Coldwell Banker Franquicias Inmobiliarias</div><h1>Suma a tu experiencia<br/><em>el prestigio y las conexiones</em><br/>de una marca global</h1><p className="lead">No emprendes solo, tienes todo un equipo de especialistas respaldando tu emprendimiento.</p><Question hint={office==='No'?'Contesta las siguientes preguntas para construir tu próximo gran negocio.':office==='Si'?'Al continuar, irás a nuestra calculadora de potencial para agencias independientes y franquicias de otras marcas.':'Si ya tienes una agencia, descubre su potencial en nuestra calculadora. Si todavía no tienes una, construyamos tu propio negocio inmobiliario.'} ready={!!office} onNext={()=>{if(office==='Si'){const destination=new URL('https://coldwellbanker.com.mx/franquicias/calculadora');['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid'].forEach(k=>{const value=campaign[k as keyof typeof campaign];if(value)destination.searchParams.set(k,value)});track('franchise_calculator_redirect');window.location.assign(destination.toString());return;}advance(1)}} next={office==='Si'?'Explorar el potencial de mi agencia':office==='No'?'Construir mi agencia inmobiliaria':'Construir mi proyecto'}><Drop id="office" label="¿Ya tienes tu propia agencia inmobiliaria?" value={office} values={['Si','No']} onChange={v=>{setOffice(v);setAnswers([-1,-1,-1,-1]);setRevealed(0);setShowPlan(false);track('franchise_route_selected',{route:v==='Si'?'conversion':'emprendedor'})}}/></Question></div><div className="scene-caption">TU NEGOCIO. UNA NUEVA DIMENSIÓN.</div></section>
+ {office==='No'&&revealed>=1&&<section className="scene foreign" data-scene="1" id="scene-1"><img className="scene-image" src="/cb-asset-1.webp" loading="lazy" alt="Director al frente de una oficina inmobiliaria con su equipo"/><div className="veil"/><div className="scene-inner"><div className="eyebrow">01 / UN MERCADO QUE CRUZA FRONTERAS</div><h2>Posiciónate como<br/><em>líder en el mercado</em><br/>inmobiliario de lujo y semilujo</h2><p className="lead">Tu ímpetu, conocimiento y valor para emprender con el prestigio, conexiones internacionales, inventario y tecnología de Coldwell Banker forjan tu siguiente gran éxito.</p><ul className="market-proof"><li><strong>+50</strong><span>países con presencia de la marca</span></li><li><strong>Líderes internacionales</strong><span>del mercado de lujo y semilujo</span></li></ul><Question hint="" ready={validTerritory(state,city)} onNext={()=>advance(2)}><TerritoryFields state={state} city={city} onState={changeState} onCity={setCity} prefix="project"/></Question></div><div className="scene-caption">CONEXIONES GLOBALES. OPORTUNIDADES LOCALES.</div></section>}
+ {office==='No'&&revealed>=2&&<section className="scene premium team" data-scene="2" id="scene-2"><img className="scene-image" src="/cb-asset-4.webp" loading="lazy" alt="Equipo Coldwell Banker trabajando en su oficina"/><div className="veil"/><div className="orb" aria-hidden="true"/><div className="scene-inner"><div className="eyebrow">UN EQUIPO PREPARADO PARA CRECER</div><h2>Prepara a tu equipo<br/><em>para asegurar más</em><br/>y mejores exclusivas</h2><p className="lead">La Universidad Coldwell Banker capacita a tu equipo para fortalecer sus habilidades comerciales, negociar la comercialización en exclusiva y aprovechar un inventario de +30,000 propiedades.</p><Question hint="Este monto corresponde a adquirir la franquicia. El capital para operar es otra decisión; lo revisaremos enseguida. Responde con lo que hoy tienes disponible." ready={!!amount} onNext={()=>advance(3)}><Drop id="amount" label="Monto disponible para adquirir la franquicia" value={amount} values={acquisition} onChange={setAmount}/></Question></div></section>}
+ {office==='No'&&revealed>=3&&<section className="scene exclusive" data-scene="3" id="scene-3"><img className="scene-image" src="/cb-asset-3.webp" loading="lazy" alt="Empresarios revisando juntos la dirección de su negocio"/><div className="veil"/><div className="scene-inner"><div className="eyebrow">ACOMPAÑAMIENTO PARA TU DIRECCIÓN</div><h2>Lidera tu franquicia<br/><em>con la confianza de estar acompañado de expertos</em><br/>en Coaching Directivo permanente</h2><p className="lead">Tú aportas tu experiencia y liderazgo. Suma el acompañamiento de especialistas para revisar tus decisiones, trabajar tus indicadores y fortalecer la operación de tu empresa inmobiliaria.</p><Question hint="El capital de trabajo es tu colchón para el primer año: renta, sueldos, servicios y operación mientras llegan los cierres. Es distinto del monto destinado a adquirir la franquicia." ready={!!working} onNext={()=>advance(4)}><Drop id="working" label="¿Capital de trabajo para el primer año de operación?" value={working} values={capital} onChange={setWorking}/></Question><p className="scene-footnote">Una exclusiva no elimina por sí sola la colaboración ni el reparto de comisiones. Depende de quién participa y de los acuerdos de cada operación.</p></div></section>}
+ {office==='No'&&revealed>=4&&<section className="scene support" data-scene="4" id="scene-4"><img className="scene-image" src="/cb-asset-6.webp" loading="lazy" alt="Director inmobiliario dando seguimiento a su negocio desde su computadora"/><div className="veil"/><div className="scene-inner"><div className="eyebrow">TÚ LIDERAS. UN EQUIPO TE ACOMPAÑA.</div><h2>Acelera tus seguimientos<br/><em>con nuestro CRM con IA,</em><br/>herramientas de comunicación y automatización</h2><p className="lead">Organiza oportunidades, mantén el contacto con tus clientes y da continuidad al trabajo de tu equipo con el ecosistema PropTech de Coldwell Banker.</p><div className="tech-note"><span>PROPTECH, AL SERVICIO DE TU OFICINA</span><p>CRM inmobiliario con IA, app móvil y presencia en portales del mercado de lujo que la competencia no tiene: organiza oportunidades, da seguimiento y toma decisiones con información.</p></div><Question hint="Las herramientas para dirigir tu empresa inmobiliaria te esperan. Tu momento nos permite preparar el siguiente paso contigo." ready={!!when} onNext={()=>{setShowPlan(false);advance(5)}} next="Ver mi proyecto de negocio"><Drop id="timing" label="¿Cuándo puedes hacer tu inversión?" value={when} values={timing} onChange={setWhen}/></Question></div></section>}
+ {office==='Si'&&conversionScenes.map((scene,i)=>revealed>=i+1&&<section key={i} className={'scene conversion-scene conversion-'+i} data-scene={i+1} id={'scene-'+(i+1)}><img className="scene-image" src={'/'+scene.image} loading="lazy" alt={scene.alt}/><div className="veil"/><div className="scene-inner"><div className="eyebrow">TU AGENCIA · SU SIGUIENTE NIVEL</div><h2>{scene.title}</h2><p className="lead">{scene.copy}</p><Question hint={scene.hint} ready={answers[i]>=0} next={i===3?'Ver el potencial de mi agencia':'Continuar'} onNext={()=>{track('conversion_question_complete',{question:i+1});advance(i+2)}}><Drop id={'conversion-'+i} label={questions[i]} value={answers[i]<0?'':String(options[i][answers[i]][0])} values={options[i].map(o=>String(o[0]))} onChange={v=>{const a=[...answers];a[i]=options[i].findIndex(o=>o[0]===v);setAnswers(a)}}/></Question><p className="conversion-note">{scene.note}</p></div></section>)}
+ {revealed>=5&&office&&<section className="numbers" data-scene="5" id="scene-5">
+ {office==='Si'?<><div className="section-heading"><span className="eyebrow">TU AGENCIA · SU SIGUIENTE NIVEL</span><h2>Conviértete en una franquicia<br/><em>Coldwell Banker.</em></h2><p>Ya construiste una agencia. Descubre su potencial al sumar una infraestructura global.</p></div>{complete?<div className="calculator"><div className="result-title"><span className="eyebrow">TU ESCENARIO DE CONVERSIÓN</span><button className="text-button" onClick={()=>{setAnswers([-1,-1,-1,-1]);setRevealed(1);setShowPlan(false);setTimeout(()=>jump('scene-1'),70)}}>Rehacer ejercicio</button></div>{result?.special?<h3>Tu volumen merece<br/>un ejercicio a tu medida.</h3>:<><div className="result-metrics"><div><span>Tu potencial con Coldwell Banker · IBC</span><strong><AnimatedNumber value={Number(result?.growth)}/></strong></div><div><span>Inversión estimada de entrada</span><strong><AnimatedNumber value={result!.fee!}/></strong></div><div><span>Operaciones para ROI del modelo</span><strong><AnimatedNumber value={result!.roi!} currency={false}/></strong></div></div><GrowthChart index={answers[0]} growth={Number(result?.growth)}/></>}<p className="disclaimer">Nota: Esta cifra es una estimación de comisiones brutas totales. No es utilidad neta, no es un ingreso garantizado y no es adicional a tu facturación actual. La inversión incluye cuota inicial, acondicionamiento y reserva de seis meses. Las operaciones para ROI no son meses ni incorporan todos los costos de operación.</p></div>:<div className="calculator"><h3>Completa tu ejercicio de conversión.</h3><p>Responde las cuatro preguntas para ver la estimación del modelo.</p><button className="button navy" onClick={()=>{const i=answers.findIndex(a=>a<0);setRevealed(r=>Math.max(r,i+1));setTimeout(()=>jump('scene-'+(i+1)),70)}}>Continuar mi ejercicio</button></div>}<div className="results-actions"><button className="button navy" onClick={openPlan}>Convertir este escenario en un plan</button><button className="button outline" disabled={pdfBusy||!complete} onClick={download}>{pdfBusy?'Preparando PDF…':'Guardar ejercicio en PDF'}</button></div>{pdfError&&<p role="alert">{pdfError}</p>}<p className="small-note">Puedes ver y guardar el resultado sin dejar tus datos. Cuando quieras avanzar, prepara una sesión de trabajo con Coldwell Banker.</p></>:<><div className="section-heading entrepreneur-close-heading"><span className="eyebrow">TU PROYECTO · EL RESPALDO PARA COMENZAR</span><h2>Tu proyecto de negocio<br/><em>queda de esta manera.</em></h2></div><article className="project-summary entrepreneur-card"><span className="eyebrow">Tu punto de partida: para avanzar, agenda una sesión</span><h3>{city?'Tu propia agencia en '+city+', '+state:'Tu propia agencia inmobiliaria'}</h3><dl><div><dt>Para adquirir la franquicia</dt><dd>{amount||'Por definir contigo'}</dd></div><div><dt>Para operar el primer año</dt><dd>{working||'Por definir contigo'}</dd></div><div><dt>Tu momento para invertir</dt><dd>{when||'Por definir contigo'}</dd></div></dl><div className="card-benefits"><h4>Con el respaldo de Coldwell Banker</h4><ul>{benefitBullets.map(v=><li key={v}>{v}</li>)}</ul></div><p className="card-next"><strong><span className="conversation-lead">Solo te falta una conversación</span><span className="conversation-outcome">para convertir tu proyecto en realidad</span></strong><span>Haz clic en «Convierte tu proyección en un negocio real» para completar tus datos y coordinar una reunión de discovery. Evaluaremos tu plaza y construiremos juntos el plan de apertura.</span></p><button className="button navy project-cta" onClick={openPlan}>Convierte tu proyección en un negocio real</button></article></>}
+ {showPlan&&<div id="plan" ref={planRef} className="plan"><div><span className="eyebrow">HABLEMOS DE TU PROYECTO, EN SERIO</span><h2>{office==='No'?<>Demos el primer paso.<br/><em>Juntos.</em></>:<>Una decisión importante.<br/><em>Una sesión a la altura.</em></>}</h2><p>{office==='No'?'Ahora vamos a conocernos. Esta reunión de discovery es una sesión de prospección y trabajo para revisar tu plaza, inversión, quién dirigirá tu oficina y los pasos para construir tu empresa inmobiliaria. Completa tus datos para que un especialista coordine la reunión contigo.':'Un especialista revisará contigo tu agencia, mercado, inversión, equipo y cifras reales. Es una sesión de trabajo para construir un ejercicio financiero más preciso y determinar si el proyecto conviene a ambas partes.'}</p><ol className="next-list"><li><b>01</b><span><strong>Conocernos</strong>Tu experiencia, tus objetivos y el momento de tu proyecto.</span></li><li><b>02</b><span><strong>Trabajar los números</strong>Presupuesto, operación, capital y escenarios de tu plaza.</span></li><li><b>03</b><span><strong>Acordar cómo avanzar</strong>Una ruta concreta, con responsables y siguientes pasos.</span></li></ol><p className="contact-expectation">Al solicitar la sesión, autorizas que Coldwell Banker te contacte por WhatsApp, llamada o correo para coordinarla. La fecha se acuerda contigo; este envío no reserva una cita automáticamente. Si prefieres coordinar tu reunión directamente, llama al <a href="tel:+525541621060">55 4162 1060</a>.</p></div><form className="contact-form" name="form" id="form" action={zoho} method="POST" acceptCharset="UTF-8" encType="multipart/form-data" onInvalid={e=>{const el=(e.target as HTMLElement).closest('details');if(el)el.open=true;}} onSubmit={e=>{if(office!=='No'||!validTerritory(state,city)||!amount||!working||!when){e.preventDefault();setFormError('Completa los datos de tu proyecto antes de enviar.');return;}setFormError('');const validate=(window as Window & {zf_ValidateAndSubmit?:()=>boolean}).zf_ValidateAndSubmit;if(!validate||!validate()){e.preventDefault();return;}setSubmitting(true);track('franchise_contact_submit_attempt',{route:'emprendedor'});}}><h3>Agendar mi reunión de trabajo</h3><p>Revisa tus respuestas y completa tus datos de contacto.</p><input type="hidden" name="zf_redirect_url" value=""/>{(['zf_referrer_name','zc_gad','utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid'] as const).map(name=><input key={name} type="hidden" name={name} value={campaign[name]}/>)}<label>Nombre Completo<em> *</em><input name="SingleLine" required minLength={2} maxLength={255} autoComplete="name" {...zohoCheck('c1')}/><p id="SingleLine_error" className="zf-errorMessage">Escribe tu nombre.</p></label><label>Teléfono / WhatsApp<em> *</em><input name="SingleLine10" required type="tel" maxLength={255} autoComplete="tel" {...zohoCheck('c1')}/><p id="SingleLine10_error" className="zf-errorMessage">Escribe tu teléfono o WhatsApp.</p></label><label>Correo electrónico<em> *</em><input name="Email" required maxLength={255} autoComplete="email" inputMode="email" {...zohoCheck('c5')}/><p id="Email_error" className="zf-errorMessage">Escribe un correo válido.</p></label><details className="review" open={!office||!validTerritory(state,city)||!amount||!working||!when}><summary>Revisar los datos de mi proyecto</summary><TerritoryFields state={state} city={city} onState={changeState} onCity={setCity} prefix="contact"/><input type="hidden" name="SingleLine12" value={state} {...zohoCheck('c1')} readOnly/><input type="hidden" name="SingleLine13" value={city} {...zohoCheck('c1')} readOnly/><input type="hidden" name="Radio6" value={office==='Si'?'Si':'No'} {...zohoCheck('c1')} readOnly/><div className="route-review"><span>¿Ya tienes tu propia agencia inmobiliaria?</span><strong>{office==='Si'?'Sí':'No'}</strong><button type="button" className="text-button" onClick={()=>jump('scene-0')}>Cambiar mi punto de partida</button></div><label>Monto disponible para adquirir la franquicia<select name="Radio2" required value={amount} onChange={e=>setAmount(e.target.value)}><option value="">Selecciona</option>{acquisition.map(v=><option key={v}>{v}</option>)}</select></label><label>¿Capital de trabajo para el primer año de operación?<select name="Radio4" required value={working} onChange={e=>setWorking(e.target.value)}><option value="">Selecciona</option>{capital.map(v=><option key={v}>{v}</option>)}</select></label><label>¿Cuándo puedes hacer tu inversión?<select name="Radio" required value={when} onChange={e=>setWhen(e.target.value)}><option value="">Selecciona</option>{timing.map(v=><option key={v}>{v}</option>)}</select></label></details><label className="consent"><input type="checkbox" name="Radio1" value="Acepto" required {...zohoCheck('c1')}/><span>Acepto la <a href="https://coldwellbanker.com.mx/aviso-privacidad" target="_blank" rel="noreferrer">política de privacidad</a> y el contacto de un especialista por WhatsApp, llamada o correo para evaluar mi proyecto.</span></label>{formError&&<p role="alert">{formError}</p>}<button className="button navy" disabled={submitting} type="submit">{submitting?'Enviando a Coldwell Banker…':'Solicitar sesión con un especialista'}</button><div hidden aria-hidden="true"><p id="SingleLine12_error" className="zf-errorMessage">Elige un estado.</p><p id="SingleLine13_error" className="zf-errorMessage">Elige una ciudad.</p><p id="Radio6_error" className="zf-errorMessage">Selecciona una opción.</p><p id="Radio2_error" className="zf-errorMessage">Selecciona el monto.</p><p id="Radio4_error" className="zf-errorMessage">Selecciona el capital.</p><p id="Radio_error" className="zf-errorMessage">Selecciona el momento.</p><p id="Radio1_error" className="zf-errorMessage">Acepta la política de privacidad.</p></div><Script src="/zoho/validation.js" strategy="afterInteractive" onLoad={configureZoho}/></form><div className="not-yet"><h3>{office==='Si'?'¿Por ahora solo quieres tu ejercicio?':'¿Todavía estás evaluando?'}</h3><p>{office==='Si'?'Guarda tu ejercicio y vuelve cuando estés listo.':'Revisa el respaldo de Coldwell Banker y vuelve cuando estés listo para dar el siguiente paso.'} Si no envías el formulario, no recibiremos tus datos ni te llamaremos o enviaremos mensajes de seguimiento. Para avanzar después, regresa aquí o llama al <a href="tel:+525541621060">55 4162 1060</a>.</p></div></div>}
+ </section>}
+ {revealed>=5&&(office==='Si'||showPlan)&&<><section className="faq"><div><span className="eyebrow">PARA DECIDIR CON CLARIDAD</span><h2>Las preguntas<br/><em>importantes.</em></h2></div><div>{[['¿Necesito experiencia inmobiliaria?','Puedes explorar el modelo aunque no hayas dirigido una inmobiliaria. Tu experiencia comercial o directiva aporta, y la formación suma capacidades del sector. La evaluación define quién dirigirá la oficina, qué necesita aprender y qué recursos sostendrán el proyecto.'],['¿Qué incluye el acompañamiento?','Coaching Directivo permanente, formación en la Universidad Coldwell Banker, especialistas y herramientas proptech. El apoyo involucra al franquiciatario y a su equipo. Los servicios concretos, su frecuencia y sus condiciones se revisan en la propuesta vigente.'],['¿La exclusiva significa que cobro toda la comisión?','No necesariamente. La exclusiva organiza la comercialización de una propiedad. La comisión final depende del contrato, de los asesores y de las agencias que participen. Retenerla completa es un escenario posible cuando no hay reparto con otra agencia, no una consecuencia automática de la exclusiva.'],['¿Las seis semanas garantizan una venta?','El programa busca desarrollar habilidades comerciales y culminar con la incorporación de una propiedad. Incorporar una propiedad no significa venderla ni cobrar una comisión. Confirma requisitos, alcance y criterios de conclusión del programa con Coldwell Banker.'],['¿Qué capital necesito y cuándo lo recuperaría?','La adquisición de la franquicia y el capital de trabajo son conceptos distintos. Los rangos del cuestionario describen tus recursos, no una cotización. La inversión y la recuperación deben revisarse con tus costos, plaza y escenarios de venta. No existe un plazo garantizado por este ejercicio.'],['¿Puedo abrir en cualquier ciudad?','El equipo de Expansión debe revisar disponibilidad y condiciones territoriales. La cobertura busca una expansión ordenada y evitar saturación entre oficinas; los términos aplicables se confirman por escrito.'],['¿Ya tengo una agencia o franquicia de otra marca?','Sí puedes evaluar una conversión. La calculadora conserva el modelo del ejercicio original para agencias en operación. Después se revisan tu estructura, las obligaciones de tu franquicia actual, el equipo, la inversión y el territorio.']].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section><footer><img src="/logo-white.svg" width="180" height="65" alt="Coldwell Banker Franquicias"/><p>Cada oficina es de propiedad y operación independiente. Fotografías ilustrativas. Los resultados dependen de la operación de cada franquicia.</p><a href="https://coldwellbanker.com.mx/franquicias" target="_blank" rel="noreferrer">Coldwell Banker México</a><a href="https://wa.me/525541621060" target="_blank" rel="noreferrer" aria-label="Escríbenos por WhatsApp al 55 4162 1060">WhatsApp: 55 4162 1060</a></footer></>}
+ </main></div>;
 }
