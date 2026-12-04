@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Coldwell Banker | Tu siguiente nivel",
-  description: "Descubre el potencial de convertir tu agencia inmobiliaria en una franquicia Coldwell Banker. Cuatro preguntas, un ejercicio a tu medida.",
+  title: "Tu propia franquicia inmobiliaria Coldwell Banker",
+  description: "Suma a tu experiencia el prestigio y las conexiones de Coldwell Banker. Explora tu franquicia con formación, Coaching Directivo permanente y un ecosistema PropTech.",
   other: {
     "codex-preview": "development",
   },
   icons: {
-    icon: "/favicon-published.png",
-    shortcut: "/favicon-published.png",
+    icon: "/favicon-cb.svg",
+    shortcut: "/favicon-cb.svg",
   },
 };
 
