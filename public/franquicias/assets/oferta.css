@@ -1,0 +1,42 @@
+.oferta-zona {
+  --oferta-cdmx: #173b60;
+  --oferta-gdl: #5987be;
+  --oferta-mty: #9bc2e7;
+  --oferta-interior: #32699c;
+}
+.oferta-zona .oferta-grafica {
+  margin: 1.75rem 0 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #c7d5e2;
+  border-radius: 5px;
+  background: white;
+}
+.oferta-grafica figcaption h4 { margin: 0; }
+.oferta-grafica figcaption p { margin: .3rem 0 1.5rem; }
+.oferta-panel { display: grid; grid-template-columns: minmax(150px, .85fr) 1.7fr; align-items: center; gap: clamp(1.25rem, 4vw, 3.5rem); }
+.oferta-panel .oferta-pastel {
+  justify-self: center;
+  width: min(100%, 265px);
+  background: conic-gradient(
+    var(--oferta-cdmx) 0% 62.0952%, var(--oferta-gdl) 62.0952% 83.0476%,
+    var(--oferta-mty) 83.0476% 95.4286%, var(--oferta-interior) 95.4286% 100%
+  );
+}
+.oferta-pastel::before { display: none; }
+.oferta-leyenda { margin: 0; }
+.oferta-leyenda > div { display: flex; align-items: baseline; justify-content: space-between; gap: .65rem; padding: .55rem 0; border-bottom: 1px solid #dce5ec; }
+.oferta-leyenda dt { position: relative; padding-left: 1.2rem; }
+.oferta-leyenda dt::before { content: ""; position: absolute; left: 0; top: .45em; width: .65em; height: .65em; border-radius: 50%; background: var(--oferta-cdmx); }
+.oferta-leyenda > div:nth-child(2) dt::before { background: var(--oferta-gdl); }
+.oferta-leyenda > div:nth-child(3) dt::before { background: var(--oferta-mty); }
+.oferta-leyenda > div:nth-child(4) dt::before { background: var(--oferta-interior); }
+.oferta-leyenda dd { margin: 0; font: 700 1.2rem Coldwell,Arial,sans-serif; white-space: nowrap; }
+.oferta-captacion { margin-top: 1.3rem; padding: 1rem; background: #eef4f9; }
+.oferta-captacion h5 { margin: 0; font: 700 1.1rem Coldwell,Arial,sans-serif; }
+.oferta-captacion p { margin: .4rem 0 0; }
+.oferta-fuente { max-width: 85ch; }
+.oferta-fuente strong { display: block; }
+@media(max-width: 650px) {
+  .oferta-panel { grid-template-columns: 1fr; }
+  .oferta-panel .oferta-pastel { width: min(75%, 235px); }
+}

@@ -1,0 +1,122 @@
+.cb-contact {
+  padding: clamp(42px, 6vw, 84px) 5.5%;
+  scroll-margin-top: 90px;
+  background: #edf3f9;
+}
+
+.cb-contact > div {
+  max-width: 1020px;
+  margin: auto;
+}
+
+.cb-contact form,
+.cb-contact .contact-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+}
+
+.cb-contact form {
+  margin-top: 28px;
+  padding: clamp(20px, 3vw, 40px);
+  border-top: 4px solid #012169;
+  background: white;
+}
+
+.cb-contact .contact-city,
+.cb-contact .contact-details {
+  grid-column: 1 / -1;
+}
+
+.cb-contact .contact-details {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid #d4dfea;
+}
+
+.cb-contact fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cb-contact legend,
+.cb-contact label[for] {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.cb-contact fieldset label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 0;
+  cursor: pointer;
+}
+
+.cb-contact input[type="radio"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  align-self: flex-start;
+  margin-top: 3px;
+  accent-color: #012169;
+}
+
+.cb-contact input:not([type="radio"]) {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #94a9c0;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+}
+
+.cb-contact input:focus-visible {
+  outline: 3px solid #3785cc;
+  outline-offset: 2px;
+}
+
+.cb-contact .zf-errorMessage {
+  display: none;
+  color: #a21b25;
+  margin: 6px 0 0;
+  font-size: .9rem;
+}
+
+.cb-contact a {
+  color: #012169;
+  text-decoration: underline;
+}
+
+.cb-contact button {
+  place-self: center end;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 4px;
+  background: #012169;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cb-contact button:hover {
+  background: #163e79;
+}
+
+@media (max-width: 760px) {
+  .cb-contact form,
+  .cb-contact .contact-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cb-contact button {
+    width: 100%;
+  }
+}

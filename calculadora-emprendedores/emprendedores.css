@@ -12,3 +12,79 @@ html:has(.landing-emprendedores){scroll-snap-type:none;scroll-padding-top:0}
 .landing-emprendedores .hero{max-width:none;width:100%;margin:0}
 body.is-emprendedores [data-slot=select-content]{background:#fff!important;color:#1b3c55!important;z-index:80!important;max-width:calc(100vw - 32px)}
 body.is-emprendedores [data-slot=select-item]{font-size:16px;white-space:normal}
+
+.landing-emprendedores .entrepreneur-card .project-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  color: white;
+  background: linear-gradient(110deg, #071f53, #123e70);
+  border: 0;
+  border-radius: 8px;
+}
+.project-figures > div {
+  padding: clamp(16px, 2vw, 26px);
+}
+.project-figures > div + div {
+  border-inline-start: 1px solid #ffffff38;
+}
+.landing-emprendedores .project-figures dt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: #dce8f8;
+  font-size: 14px;
+}
+.project-figures dt svg {
+  color: #9ecfff;
+}
+.landing-emprendedores .project-figures dd {
+  margin: 8px 0 0;
+  color: #fff;
+  font-size: clamp(24px, 2.5vw, 36px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.landing-emprendedores .project-figures dd.pending {
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 500;
+}
+@media (max-width: 720px) {
+  .landing-emprendedores .entrepreneur-card .project-figures {
+    grid-template-columns: 1fr;
+  }
+  .project-figures > div + div {
+    border-inline-start: 0;
+    border-top: 1px solid #ffffff38;
+  }
+  .landing-emprendedores .project-figures dt {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.landing-emprendedores .project-answers {
+  min-width: 0;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+.landing-emprendedores .project-answers legend {
+  padding: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #132e48;
+}
+.landing-emprendedores .contact-form .project-answers label {
+  margin-top: 12px;
+}
+.landing-emprendedores .project-answers input[readonly] {
+  background: #f2f5f9;
+  border-color: #dae1e8;
+  color: #263f59;
+}
