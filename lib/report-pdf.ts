@@ -19,6 +19,6 @@ export async function createReportPdf(answers:number[]){
  const url=origin+'/?session=1&answers='+encodeURIComponent(JSON.stringify(answers));page.drawRectangle({x:48,y:146,width:W,height:40,color:blue});text('AGENDAR SESIÓN DE SEGUIMIENTO',177,162,11,bold,rgb(1,1,1));const link=doc.context.register(doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[48,146,547,186],Border:[0,0,0],A:{Type:'Action',S:'URI',URI:PDFString.of(url)}}));page.node.set(PDFName.of('Annots'),doc.context.obj([link]));
  wrap('La solicitud está sujeta a confirmación. También puedes llamar al 55 4162 1060 e indicar que deseas revisar la conversión de tu agencia.',48,130,W,9,12);
  wrap('Estimaciones comerciales en MXN, sujetas a revisión. El crecimiento en IBC se conserva como salida del modelo: no se suma al rango actual ni representa utilidad neta o ingreso garantizado. El FEE incluye cuota inicial, acondicionamiento y reserva de 6 meses. Las operaciones para ROI no equivalen a meses.',48,91,W,8,10);
- text('Si solicitas solo el ejercicio, no habrá llamadas ni mensajes de seguimiento.',48,36,8,regular,muted);text('1 / 1',525,36,8,regular,muted);
+ text('1 / 1',525,36,8,regular,muted);
  return doc.save();
 }

@@ -1,6 +1,11 @@
 import data from './parameters.json';
 export const parameters = data;
 export const options = [data.productivity, data.rent, data.expenses, data.property];
+export const contactOptions = [
+  ['Quiero una llamada','Revisemos inversión, territorio y viabilidad.'],
+  ['Quiero una sesión de diagnóstico','Propón una fecha; confirmaremos la disponibilidad.'],
+] as const;
+export type ContactPreference = (typeof contactOptions)[number][0];
 export const zohoAnswers = [
  ['Menos de $500,000','de $500,000 a $750,000','de $750,001 a $1,000,000','de $1,000,001 a $1,500,000','de $1,500,001 a $3,000,000','de $3,000,000 a $5 MDP','mas de $5 MDP'],
  ['no pago renta','menos de $20,000','de $20,000 a $30,000','mas de $30,000'],
